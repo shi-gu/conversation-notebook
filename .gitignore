@@ -1,0 +1,35 @@
+# The running app stores the user's library alongside the source.
+/notes/
+/history/
+/reviews/
+/trash/
+/旧版摘编备份/
+/ConversationNotebook/
+
+# Device pairing, local configuration and signing material
+.env
+.env.*
+*.dpapi
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.pem
+*.bin
+
+# Local builds, screenshots, exports and diagnostics
+/android/release/
+/desktop/多设备版预览/
+*.exe
+*.dll
+*.apk
+*.zip
+*.log
+*.dmp
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+Thumbs.db
+Desktop.ini

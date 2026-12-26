@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>对话手记</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/katex/katex.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/katex/katex.min.js" defer></script>
+  <script src="/qrcode.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="layout">
+    <aside id="shelf" aria-label="笔记目录">
+      <header class="brand">
+        <span>对话手记</span>
+        <button id="newNote" data-icon="plus" title="新建对话" aria-label="新建对话">新建</button>
+        <button id="closeShelf" class="icon mobile" aria-label="关闭侧栏" data-icon="close"></button>
+      </header>
+      <label class="search" data-icon="search">
+        <input id="lookup" type="search" autocomplete="off" aria-label="搜标题或原话" placeholder="搜标题或原话">
+        <kbd>Ctrl K</kbd>
+      </label>
+      <nav id="list" aria-label="全部对话"></nav>
+      <button id="deviceSync" type="button" data-icon="phone">设备同步</button>
+      <div id="appearance" role="group" aria-label="外观风格">
+        <button type="button" data-style="codex" title="Codex · 深色">
+          <svg class="theme-icon" aria-hidden="true" viewBox="0 0 256 256">
+            <path fill="currentColor" fill-rule="evenodd" d="M47 52 A63 63 0 0 1 153 21 A63 63 0 0 1 233 95
+              A63 63 0 0 1 209 204 A63 63 0 0 1 103 235 A63 63 0 0 1 23 161 A63 63 0 0 1 47 52Z
+              M128 93L158 111V145L128 163L98 145V111Z
+              M60 122 L60 65 A48 48 0 0 1 139 28 L88 57 Q84 59 84 64 L84 136Z
+              M99 66 L149 38 A48 48 0 0 1 220 88 L169 58 Q166 55 161 58 L99 94Z
+              M167 72 L217 101 A48 48 0 0 1 209 188 L209 129 Q210 124 205 122 L143 86Z
+              M196 134 L196 191 A48 48 0 0 1 117 228 L168 199 Q172 197 172 192 L172 120Z
+              M157 190 L107 218 A48 48 0 0 1 36 168 L87 198 Q90 201 95 198 L157 162Z
+              M89 184 L39 155 A48 48 0 0 1 47 68 L47 127 Q46 132 51 134 L113 170Z"/>
+          </svg>Codex
+        </button>
+        <button type="button" data-style="claude" title="Claude · 暖白">
+          <svg class="theme-icon" aria-hidden="true" viewBox="0 0 256 256">
+            <rect width="256" height="256" rx="57" fill="#da7550"/>
+            <path fill="#fff7f3" d="M86 35 Q80 35 78 39 75 42 76 48 77 54 91 79 105 103 104 104 103 104 81 87 58 70 54 70 50 70 48 72 46 74 46 77 46 80 49 84 52 88 78 105 103 122 105 124 106 126 103 127 99 127 67 125 34 122 33 124 31 126 34 129 36 132 71 134 105 135 106 136 106 137 81 153 55 168 53 170 51 172 51 175 51 177 53 179 54 180 59 180 63 179 88 163 112 147 113 148 114 148 94 174 74 199 74 202 73 205 76 207 78 208 80 208 81 207 88 200 95 192 110 173 124 153 123 163 122 173 118 193 113 213 115 216 116 219 118 221 120 222 124 220 128 217 131 188 134 159 150 183 166 207 169 208 171 208 174 207 176 205 176 201 176 196 166 181 155 165 155 163 155 160 175 176 194 192 196 192 197 192 198 191 199 190 199 188 198 185 176 165 154 144 155 143 156 142 183 149 210 155 215 152 219 149 217 146 215 142 211 140 207 138 187 138 167 137 161 136 155 135 156 134 156 133 186 127 216 120 217 116 218 111 215 110 212 108 188 113 163 118 162 118 160 117 164 111 167 104 180 88 192 72 193 68 194 63 191 59 188 55 184 56 179 56 160 79 140 101 140 99 139 97 144 71 149 44 146 41 142 37 139 39 136 40 134 45 132 50 130 77 128 103 127 105 126 106 110 72 94 38 93 37 91 35 86 35Z"/>
+          </svg>Claude
+        </button>
+      </div>
+      <div class="railBottom">
+        <button id="help" data-icon="help">使用说明</button>
+        <button id="trash" data-icon="trash" title="恢复已删除的对话">回收站</button>
+        <button id="refresh" class="icon" aria-label="重新读取本机文件" title="重新读取本机文件" data-icon="refresh"></button>
+      </div>
+    </aside>
+    <button id="shade" aria-label="收起侧栏" tabindex="-1"></button>
+    <main id="workspace">
+      <header id="bar">
+        <div class="row topline">
+          <button id="toggle" class="icon" title="对话列表" aria-label="对话列表" aria-controls="shelf" data-icon="shelf"></button>
+          <button id="return" class="icon" title="返回刚才的阅读位置" aria-label="返回刚才的阅读位置" data-icon="back" hidden></button>
+          <h1 id="subject"></h1>
+          <div id="readActions" class="row" hidden>
+            <button id="openSearch" class="icon" data-icon="search" title="搜索对话" aria-label="搜索对话"></button>
+            <button id="turnList" data-icon="list" aria-label="对话目录" title="对话目录"><span>目录</span></button>
+            <button id="edit" data-icon="plus" aria-label="追加原话" title="追加原话"><span>追加</span></button>
+            <button id="more" class="icon" data-icon="more" aria-label="更多操作" title="更多操作" popovertarget="options"></button>
+            <div id="options" popover>
+              <button id="smallEdit" data-icon="plus">追加原话</button>
+              <button id="source" data-icon="code">查看完整原文</button>
+              <button id="progressToggle" data-icon="eye"><span>显示进度消息</span></button>
+              <button id="revisions" data-icon="history">历史版本</button>
+              <button id="removed" data-icon="eye" hidden>已移除的发言</button>
+              <button id="trashCurrent" class="danger" data-icon="trash">删除对话</button>
+            </div>
+          </div>
+          <div id="titleSlot" hidden></div>
+          <div id="writeActions" class="row" hidden>
+            <button id="cancel">取消</button>
+            <button id="save" class="primary" title="保存对话 (Ctrl+S)">保存</button>
+          </div>
+        </div>
+        <div id="findBar" class="row" hidden>
+          <span id="findTerm"></span><span id="findCount" role="status"></span>
+          <button id="prevHit" class="icon" data-icon="up" aria-label="上一处" title="上一处"></button>
+          <button id="nextHit" class="icon" data-icon="down" aria-label="下一处" title="下一处"></button>
+          <button id="clearSearch" class="icon" data-icon="close" aria-label="结束搜索" title="结束搜索"></button>
+        </div>
+      </header>
+      <section id="empty" class="leaf">
+        <h1>对话手记</h1>
+        <p id="emptyMessage">正在读取本机笔记…</p>
+        <button class="primary" id="first" hidden>保存第一段对话</button>
+        <button id="pairFirst" hidden>从电脑同步</button>
+      </section>
+      <div id="reader">
+        <div id="read" class="leaf" hidden>
+          <article id="text" aria-labelledby="subject"></article>
+          <section id="staged" aria-label="待保存的发言" hidden>
+            <div class="row" id="draftCount" role="status"></div>
+            <div id="messages"></div>
+          </section>
+          <section id="related" hidden></section>
+        </div>
+        <aside id="outline" aria-label="对话目录" hidden></aside>
+      </div>
+      <section id="write" class="leaf" aria-label="记录对话" hidden>
+        <div id="intro">
+          <input id="heading" maxlength="160" aria-label="对话标题" placeholder="给对话起个标题" autocomplete="off">
+        </div>
+        <div class="composer">
+          <textarea id="draftText" rows="1" aria-label="粘贴原话" spellcheck="false"></textarea>
+          <div class="row compose-tools">
+            <div class="speakers" role="group" aria-label="发言人">
+              <button data-role="user" data-icon="person">我</button>
+              <button data-role="assistant" data-icon="spark">助手</button>
+            </div>
+            <button id="stage" title="添加到草稿 (Ctrl+Enter)" aria-keyshortcuts="Control+Enter" disabled>
+              添加一条<span data-icon="arrow"></span>
+            </button>
+          </div>
+        </div>
+        <div class="row compose-meta">
+          <button id="group" data-icon="folder" aria-label="选择分组"><span></span><i data-icon="down"></i></button>
+          <button id="associations" data-icon="link" aria-label="关联对话"><span></span></button>
+        </div>
+        <div id="warn" role="alert" hidden></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle" closedby="any">
+    <div class="dialogTop"><h2 id="dialogTitle"></h2><button id="closeDialog" class="icon" aria-label="关闭" data-icon="close"></button></div>
+    <div id="dialogContent"></div>
+    <footer class="row" id="dialogActions"></footer>
+  </dialog>
+  <dialog id="confirmBox" aria-labelledby="confirmTitle" aria-describedby="confirmInfo">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmInfo"></p>
+    <footer class="row">
+      <button id="stay" autofocus>取消</button>
+      <button id="accept" class="primary"></button>
+    </footer>
+  </dialog>
+  <div id="contextActions" popover aria-label="快捷操作"></div>
+  <div id="toast" role="status" hidden></div>
+  <template id="exitPage">
+    <main class="goodbye">
+      <header></header>
+      <section>
+        <svg class="book-art" viewBox="0 0 288 176" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="145" cy="151" rx="104" ry="7" fill="currentColor" opacity=".07" stroke="none"/>
+          <g transform="rotate(-8 144 99)">
+            <path d="M87 38h108q9 0 9 9v97q0 6-7 6H87q-12 0-12-12V50q0-12 12-12Z" fill="var(--book-edge)"/>
+            <path d="M87 128h112v17H87a8.5 8.5 0 0 1 0-17Z" fill="var(--paper)"/>
+            <path d="M90 134h102m-107 6h94" opacity=".26" stroke-width="1"/>
+            <path d="M97 136h14v25l-7-5-7 5Z" fill="var(--book-accent)" stroke="var(--book-accent)"/>
+            <path d="M75 138V44a12 12 0 0 1 12-12h109q8 0 8 8v83q0 5-6 5H87a12 12 0 0 0-12 10Z" fill="var(--book-cover)"/>
+            <path d="M93 33v94m94-94v94" opacity=".48"/>
+            <path d="M124 63h32a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-17l-11 8v-8h-4a6 6 0 0 1-6-6V69a6 6 0 0 1 6-6Z" fill="var(--paper)"/>
+            <path d="M129 74h22m-22 7h13"/>
+          </g>
+          <path d="M52 65q-1 12-11 13 10 1 11 12 1-11 11-12-10-1-11-13Zm173-45q-1 14-13 15 12 1 13 14 1-13 13-14-12-1-13-15Z" fill="var(--book-accent)" stroke="var(--book-accent)"/>
+          <path d="M63 39v10m-5-5h10m166 35v10m-5-5h10M36 115h9m183 14h17" opacity=".5"/>
+        </svg>
+        <h1 tabindex="-1">本机服务已退出</h1>
+        <p>已保存的对话仍在这台电脑上，设备同步已暂停。</p>
+        <div class="reopen"><span data-icon="refresh"></span>下次双击原目录中的<strong>对话手记.exe</strong>即可继续</div>
+      </section>
+      <footer>现在可以关闭这个窗口了</footer>
+    </main>
+  </template>
+</body>
+</html>
